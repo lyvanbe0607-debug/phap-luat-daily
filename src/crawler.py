@@ -358,16 +358,19 @@ def fetch_html(days=3, max_items=30):
 
 
 def get_new_documents(days=3, max_items=30):
+    rss_error_message = ""
+
     try:
         return fetch_rss(
             days=days,
             max_items=max_items,
         )
 
-    except RuntimeError as rss_error:
+    except RuntimeError as exc:
+        rss_error_message = str(exc)
         print(
             "RSS gặp lỗi, thử nguồn HTML dự phòng: "
-            f"{rss_error}"
+            f"{rss_error_message}"
         )
 
     try:
@@ -379,7 +382,7 @@ def get_new_documents(days=3, max_items=30):
     except requests.RequestException as html_error:
         raise RuntimeError(
             "Cả RSS và HTML đều không lấy được dữ liệu. "
-            f"RSS: {rss_error}; "
+            f"RSS: {rss_error_message}; "
             f"HTML: {type(html_error).__name__}: {html_error}"
         ) from html_error
 
